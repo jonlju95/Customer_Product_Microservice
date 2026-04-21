@@ -1,5 +1,6 @@
 package com.example.authservice.service;
 
+
 import com.example.authservice.entity.ActivationKey;
 import com.example.authservice.entity.Role;
 import com.example.authservice.entity.User;
@@ -10,6 +11,7 @@ import dto.auth.AuthResponseDTO;
 import dto.auth.LoginRequestDTO;
 import dto.auth.RegisterRequestDTO;
 import exception.BadRequestException;
+import exception.ResourceNotFoundException;
 import exception.UnauthorizedException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -63,5 +65,14 @@ public class AuthService {
 
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
         return new AuthResponseDTO(token, user.getEmail(), user.getRole().name());
+    }
+
+    public String getActivationKeyByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        return activationKeyRepository.findByUserAndUsedFalse(user)
+                .map(ActivationKey::getKeyValue)
+                .orElseThrow(() -> new ResourceNotFoundException("No active key found for user"));
     }
 }

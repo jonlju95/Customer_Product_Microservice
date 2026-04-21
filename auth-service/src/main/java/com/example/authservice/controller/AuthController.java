@@ -8,10 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import util.ApiResponse;
 
 @RestController
@@ -37,5 +34,11 @@ public class AuthController {
         AuthResponseDTO response = authService.login(request);
         return ResponseEntity
                 .ok(ApiResponse.success("Login successful", response));
+    }
+
+    @GetMapping("/activation-key/{email}")
+    public ResponseEntity<ApiResponse<String>> getActivationKey(@PathVariable String email) {
+        String key = authService.getActivationKeyByEmail(email);
+        return ResponseEntity.ok(ApiResponse.success(key));
     }
 }
